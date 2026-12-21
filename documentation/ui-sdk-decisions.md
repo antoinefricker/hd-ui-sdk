@@ -77,3 +77,38 @@ Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createIn
 - **Why**: the Dialog already handles focus moving in, Escape, outside press and returning focus to the trigger, and names the dialog from its title/description. It is a non-blocking surface for help: the sheet keeps its own state and active cell while the modal is open.
 - **Rejected**: shadcn `Dialog` (Radix): works, but duplicates behavior UI SDK provides and the project's rule is UI SDK first; a hand-made `<div>` overlay (no focus management).
 - **Styling**: parts render unstyled, so classes use shadcn tokens (`background`, `border`, `muted`). The tips are a `<dl>` of `<kbd>` keys.
+
+## D12. Range selection with `createCellRange`
+
+- **Decision**: the sheet keeps a `range` key next to `active`; cells send `keydown`, `pointerdown` and `bind` to `range.*` instead of `grid.*`. The slot `selects` adds `byCellRange`, and `attrs` spreads `range.cellAttrs`.
+- **UI SDK**: `createCellRange` ("Select a block of cells by dragging, or with Shift and the arrows"): drag, Shift+click, Shift+arrows, Shift+Ctrl+arrows, Shift+Home/End, Shift+Space, Ctrl+Space, Ctrl+A, Escape, edge attributes, screen reader announcements, autoscroll while dragging. `range.bind` and `range.keydown` already include grid focus, so `grid.*` is not called for the same event.
+- **Why**: it covers every requested gesture with one behavior and re-renders only the cells that join, leave or border the range.
+- **Rejected**: an `anchor` in `createGridFocus.onMove` (the "Select a Range" recipe: no drag, no whole row/column shortcuts, no edge attributes, no announcements); `createSelection` (selects items by id, not a 2-D rectangle); `bindDrag` directly (what `createCellRange` is built on).
+
+## D13. Drawing the selection
+
+- **Decision**: `data-selected` tints the cells; an absolutely positioned `::before` overlay draws a border only on the sides listed in `data-range-edge`, so the outline surrounds the block rather than each cell. The active cell keeps its ring and a plain background inside a range. The root gets `select-none touch-none`, as the docs require for dragging.
+- **UI SDK**: `cellAttrs` (`aria-selected`, `data-selected`, `data-range-edge`).
+- **Why**: styling stays in Tailwind variants on the SDK's data attributes; the SDK owns the state, we own the look.
+- **Rejected**: a box-shadow per cell side (several shadows overwrite each other in one property).
+
+## D14. Header clicks select a whole column or row
+
+- **Decision**: a press on a column letter or row number focuses the first cell of that column or row, then calls `range.selectColumns` or `range.selectRows`. Shift extends from the active column or row without moving focus. Headers call `preventDefault` on `pointerdown` so the browser does not take the focus back.
+- **UI SDK**: `range.selectColumns` / `selectRows` ("These calls change the range without moving focus"), `grid.focus`.
+- **Why**: without the explicit focus call the keyboard would stay on an unrelated cell. Header highlighting now reads `range.bounds(state)`, which falls back to the active cell when there is no range.
+- **Gotcha**: header parts need a unique `id` prop (`col:3`, `row:5`), like cells. Without it all headers share one instance and the handler sees the props of the last render (the last column or row).
+
+## D15. Clear, copy and paste
+
+- **Decision**: Delete and Backspace clear the range (our own handler, UI SDK has none). `copy` and `paste` are handlers on the root slot: `range.text` builds the TSV, `textToCells` parses it, and `model/pasteBlock` writes it from the top-left of the selection, clipped to the grid.
+- **UI SDK**: `range.text`, `textToCells` ("Copy and Paste").
+- **Why**: the clipboard format is the one spreadsheets use, and clipping and clearing stay pure and unit-tested in `model/`.
+- **Rejected**: cut (out of scope), pasting a single value over the whole range (a block pastes once, as in the V1-style "origin only" rule).
+
+## D16. Editing and ranges
+
+- **Decision**: typing, Enter or F2 over a range edits only the active cell. Committing with Enter or Tab clears the range (`range.select(null)`) before moving, and Escape in the editor cancels the edit and keeps the range. While editing, range pointer, key, header and clipboard handlers are ignored.
+- **UI SDK**: `range.keydown` lets letters, digits, Enter and plain Space pass through; `range.select(null)`.
+- **Why**: a stale range left behind after a commit would make Delete clear cells the user no longer sees as selected.
+- **A11y**: the root declares `aria-multiselectable="true"`; cells get `aria-selected` from `cellAttrs`.

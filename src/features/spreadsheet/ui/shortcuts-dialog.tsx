@@ -16,7 +16,13 @@ const shortcuts: [keys: string, action: string][] = [
   ["Enter, F2 or typing", "Edit the active cell"],
   ["Enter", "Commit and move down (Shift: up)"],
   ["Tab", "Commit and move right (Shift: left)"],
-  ["Escape", "Cancel the edit"],
+  ["Escape", "Cancel the edit, or collapse the selection"],
+  ["Shift + arrows", "Extend the selection"],
+  ["Shift + Ctrl + arrows", "Extend to the edge of the sheet"],
+  ["Shift + Space / Ctrl + Space", "Select the rows / columns"],
+  ["Ctrl + A", "Select every cell"],
+  ["Delete / Backspace", "Clear the selected cells"],
+  ["Ctrl + C / V", "Copy / paste the selection"],
 ]
 
 export function ShortcutsDialog() {

@@ -50,3 +50,55 @@ export function afterCommit(
   if (index < 0 || index >= rows * cols) return null
   return { row: Math.floor(index / cols), col: index % cols }
 }
+
+/** Inclusive rectangle of cells, zero-based. Same shape as UI SDK's `CellBounds`. */
+export type Bounds = {
+  top: number
+  left: number
+  bottom: number
+  right: number
+}
+
+/** Ids of every cell of a rectangle, row by row. */
+export function cellIdsInBounds({
+  top,
+  left,
+  bottom,
+  right,
+}: Bounds): CellId[] {
+  const ids: CellId[] = []
+  for (let row = top; row <= bottom; row++) {
+    for (let col = left; col <= right; col++) ids.push(cellId({ row, col }))
+  }
+  return ids
+}
+
+/** Returns a new sheet without the given cells. */
+export function clearCells(data: SheetData, ids: CellId[]): SheetData {
+  const next = { ...data }
+  for (const id of ids) delete next[id]
+  return next
+}
+
+/**
+ * Writes a block of text starting at `origin` (its top-left cell).
+ * Whatever falls outside the grid is dropped; empty text clears the cell.
+ */
+export function pasteBlock(
+  data: SheetData,
+  origin: Position,
+  block: string[][],
+  rows = ROWS,
+  cols = COLS
+): SheetData {
+  let next = data
+  block.forEach((line, dr) => {
+    line.forEach((text, dc) => {
+      const row = origin.row + dr
+      const col = origin.col + dc
+      if (row >= rows || col >= cols) return
+      next = setCell(next, cellId({ row, col }), text)
+    })
+  })
+  return next === data ? { ...data } : next
+}

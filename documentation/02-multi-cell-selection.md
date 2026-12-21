@@ -1,5 +1,7 @@
 # Plan: multi-cell selection (keyboard and mouse)
 
+Status: Done. Decisions are recorded in `ui-sdk-decisions.md` (D12–D16).
+
 ## Context
 V1 has a single active cell (`createGridFocus`, state key `active`). This plan adds a rectangular range selection, driven by the mouse (drag, Shift+click, header clicks) and the keyboard (Shift+arrows and friends), and the first actions that operate on a range (clear, copy, paste).
 
@@ -73,3 +75,8 @@ Multi-range selection (Ctrl+click), fill handle / drag-to-fill, cut, undo/redo, 
   - Delete clears the range; copy then paste elsewhere reproduces the block and is clipped at the grid edge; paste into Excel/Sheets works as TSV.
   - Regression: V1 scenario (arrows, Enter/F2/typing, Escape restores, Tab/Shift+Tab, Tab leaves grid).
 - Success criterion: every selection gesture works with the mouse alone and with the keyboard alone, with no focus loss.
+
+## Divergences found while implementing
+- Header parts need a unique `id` prop; without it all headers share one instance and handlers see the last header's props (D14).
+- Header `pointerdown` must call `preventDefault`, otherwise the browser moves focus back to the page after `grid.focus`.
+- Committing an edit explicitly clears the range; `grid.focus` alone leaves it in state (D16).
