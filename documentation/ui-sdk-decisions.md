@@ -69,3 +69,11 @@ Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createIn
 - **Decision**: styles use shadcn theme tokens (`border`, `muted`, `primary`, `ring`) and `data-*` variants; no UI SDK stylesheet.
 - **UI SDK**: parts render unstyled and expose state as data attributes ("Styling and Animation").
 - **Why**: keeps the shadcn visual identity while UI SDK only owns behavior. The editor is a plain `<input>` part (`bindInput` requires the element it manages), not the shadcn `Input`, so the input slot's behavior is bound directly.
+
+## D11. Keyboard tips in a UI SDK Dialog
+
+- **Decision**: the tips moved from an inline paragraph to a modal opened by a floating button at the top right (`ui/shortcuts-dialog.tsx`).
+- **UI SDK**: `Dialog`, `DialogTrigger`, `DialogBackdrop`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose` from `@ui-sdk/react/dialog`.
+- **Why**: the Dialog already handles focus moving in, Escape, outside press and returning focus to the trigger, and names the dialog from its title/description. It is a non-blocking surface for help: the sheet keeps its own state and active cell while the modal is open.
+- **Rejected**: shadcn `Dialog` (Radix): works, but duplicates behavior UI SDK provides and the project's rule is UI SDK first; a hand-made `<div>` overlay (no focus management).
+- **Styling**: parts render unstyled, so classes use shadcn tokens (`background`, `border`, `muted`). The tips are a `<dl>` of `<kbd>` keys.
