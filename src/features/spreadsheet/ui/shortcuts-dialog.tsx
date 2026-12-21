@@ -1,0 +1,60 @@
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog"
+import { CircleHelpIcon, XIcon } from "lucide-react"
+
+const shortcuts: [keys: string, action: string][] = [
+  ["Arrow keys", "Move the active cell"],
+  ["Home / End", "First / last cell of the row"],
+  ["Ctrl + Home / End", "First / last cell of the sheet"],
+  ["Enter, F2 or typing", "Edit the active cell"],
+  ["Enter", "Commit and move down (Shift: up)"],
+  ["Tab", "Commit and move right (Shift: left)"],
+  ["Escape", "Cancel the edit"],
+]
+
+export function ShortcutsDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger
+        aria-label="Keyboard tips"
+        className="fixed top-4 right-4 z-20 inline-flex size-10 items-center justify-center rounded-full border bg-background text-foreground shadow-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <CircleHelpIcon aria-hidden="true" className="size-5" />
+      </DialogTrigger>
+      <DialogBackdrop className="fixed inset-0 bg-black/50" />
+      <DialogContent className="fixed inset-0 m-auto h-fit w-[min(28rem,calc(100vw-2rem))] rounded-lg border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50">
+        <DialogTitle className="text-lg font-semibold">
+          Keyboard tips
+        </DialogTitle>
+        <DialogDescription className="mt-1 text-sm text-muted-foreground">
+          The whole sheet can be used without a mouse.
+        </DialogDescription>
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          {shortcuts.map(([keys, action]) => (
+            <div key={keys} className="contents">
+              <dt>
+                <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">
+                  {keys}
+                </kbd>
+              </dt>
+              <dd className="text-muted-foreground">{action}</dd>
+            </div>
+          ))}
+        </dl>
+        <DialogClose
+          aria-label="Close"
+          className="absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <XIcon aria-hidden="true" className="size-4" />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
+  )
+}
