@@ -1,0 +1,71 @@
+# UI SDK decisions
+
+One entry per UX/UI implementation decision. Rule: use UI SDK as much as possible, and say why when we don't.
+Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createInlineEdit`, `definePrimitive`), `rendering.md`.
+
+## D1. Compose a custom primitive instead of looking for a Table component
+
+- **Decision**: `definePrimitive("spreadsheet")` in `ui/spreadsheet-primitive.ts`, rendered with `createParts` / `usePart`.
+- **UI SDK**: `definePrimitive`, `createParts`, `usePart` (`@ui-sdk/react/primitive`).
+- **Why**: UI SDK ships no table/grid component. A primitive keeps state and behavior out of the markup, which is the separation this project is about.
+- **Rejected**: hand-written `onKeyDown` handlers on a `<table>`: they would re-implement focus rules UI SDK already provides.
+
+## D2. Cell navigation with `createGridFocus`
+
+- **Decision**: arrows, Home/End, Ctrl+Home/End and Page Up/Down come from `createGridFocus({ key: "active", rows, cols })`.
+- **UI SDK**: `createGridFocus`; cell slot wires `tabIndex`, `keydown`, `bind`.
+- **Why**: every row has the same columns (10×20), which is the case `createGridFocus` is built for. It gives one Tab stop for the whole grid, stops at the edges without scrolling the page, and follows RTL.
+- **Rejected**: `createRovingFocus` with a custom `move`: only needed for grids whose rows/columns change.
+
+## D3. Mouse selection and the active cell
+
+- **Decision**: `pointerdown` calls `api.grid.focus(cell, { reason: "item-press" })`. The active cell exposes `data-active` from `grid.isActive`, and the headers of the active row/column get `data-active` from state. Styled with Tailwind `data-active:` variants.
+- **UI SDK**: `grid.focus`, `grid.isActive`, `selects({ active: byCell })`.
+- **Why**: `data-active` stays on the cell when focus is elsewhere (docs: "Keep the Active Cell Marked"). `selects` limits re-rendering to the two cells involved, so 200 cells stay cheap.
+- **Rejected**: `:focus` styling only (the highlight would disappear when focus leaves the grid); a separate `selected` state in React (duplicates what the primitive already owns).
+
+## D4. Editing with `createInlineEdit`
+
+- **Decision**: Enter, F2 or typing a character starts an edit; double-click too. Escape restores the old value; Enter and Tab commit. State key `editing` holds the cell id. `commit` writes through the pure `setCell` from `model/sheet.ts`.
+- **UI SDK**: `createInlineEdit` (`keydown`, `dblclick`, `inputKeydown`, `bindInput`, `end`).
+- **Why**: it already implements start keys (including type-to-replace as in a spreadsheet), IME-safe Enter, Escape-to-cancel, and sending focus back to the cell when the editor unmounts, which is where a hand-written version usually loses focus.
+- **Rejected**: a local `useState` draft with our own `onKeyDown`/`onBlur` (more code, focus bugs); `contentEditable` cells.
+- **Known limit**: when a key arrives before the input has mounted and focused, the keypress is swallowed by the cell handler. This only shows with synthetic, instant typing (browser automation).
+
+## D5. Sharing keys between grid and editor
+
+- **Decision**: the cell's `keydown` returns early while an edit is open, then offers the key to `edit.keydown`, then to `grid.keydown`.
+- **UI SDK**: `keydown` returns `true` when it handled the key; the docs show this chaining ("Share the Keys").
+- **Why**: while the input is open, arrows must move the caret, not the active cell.
+
+## D6. Enter and Tab after a commit
+
+- **Decision**: in the input slot, `api.inputKeydown` calls `edit.inputKeydown`, then moves with `grid.focus`: Enter down, Shift+Enter up, Tab right, Shift+Tab left, wrapping across rows. The move rules are the pure function `afterCommit` (unit-tested).
+- **UI SDK**: `edit.inputKeydown` (returns `true` after saving, "Move On with Tab") and `grid.focus` ("Move Focus from Code"); the docs' price-table example does the same.
+- **Why**: UI SDK leaves the destination to us by design; keeping the rule in `model/` keeps it testable and free of React.
+- **At the last cell**: the commit happens and focus stays on the cell (no wrap to A1).
+
+## D7. Tab outside edit mode leaves the grid
+
+- **Decision**: when not editing, Tab and Shift+Tab are not intercepted, so they leave the grid.
+- **UI SDK**: `createGridFocus` gives the grid a single Tab stop and documents "Tab leaves the grid".
+- **Why**: avoids a keyboard trap (WAI-ARIA grid pattern). The brief's "navigation with Tab" is met while editing (Tab commits and moves right); plain navigation uses the arrows.
+- **Rejected**: capturing Tab to step cell by cell outside edit mode (Excel-like, but traps keyboard users, and contradicts the one-Tab-stop design).
+
+## D8. State lives in the primitive store, not in a React hook
+
+- **Decision**: the plan listed a `model/use-sheet.ts` hook. We dropped it: `values`, `active` and `editing` live in the primitive's store. Business rules stay in pure functions in `model/sheet.ts`.
+- **UI SDK**: `context.store`, `createInlineEdit`'s `key`/`value`/`commit` options.
+- **Why**: `createGridFocus` and `createInlineEdit` already read and write that store; mirroring it in React state would create two sources of truth.
+
+## D9. Roles and ARIA
+
+- **Decision**: slots declare `role` (grid, row, columnheader, rowheader, gridcell); we add `aria-rowcount`, `aria-colcount`, `aria-rowindex`, `aria-colindex` and a per-cell `aria-label` such as "B3".
+- **UI SDK**: slot `attrs`; the `grid` role pattern from the docs.
+- **Why**: header row and column are not focusable cells, so counts include them (+1) and indexes are offset.
+
+## D10. Presentation is shadcn tokens + Tailwind
+
+- **Decision**: styles use shadcn theme tokens (`border`, `muted`, `primary`, `ring`) and `data-*` variants; no UI SDK stylesheet.
+- **UI SDK**: parts render unstyled and expose state as data attributes ("Styling and Animation").
+- **Why**: keeps the shadcn visual identity while UI SDK only owns behavior. The editor is a plain `<input>` part (`bindInput` requires the element it manages), not the shadcn `Input`, so the input slot's behavior is bound directly.
