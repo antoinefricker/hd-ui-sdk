@@ -112,3 +112,23 @@ Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createIn
 - **UI SDK**: `range.keydown` lets letters, digits, Enter and plain Space pass through; `range.select(null)`.
 - **Why**: a stale range left behind after a commit would make Delete clear cells the user no longer sees as selected.
 - **A11y**: the root declares `aria-multiselectable="true"`; cells get `aria-selected` from `cellAttrs`.
+
+## D17. The slide deck uses Reveal.js, not a UI SDK primitive
+
+- **Decision**: the talk in `slides.html` is built with `reveal.js` and `@revealjs/react`. The live demo is the unchanged `<Spreadsheet />`; `keyboardCondition` keeps the deck away from keys coming from it.
+- **UI SDK**: none for the deck itself.
+- **Why**: a talk needs speaker notes, code highlighting and scaling to the screen. Those are presentation-tool features, not the component behavior this project studies.
+- **Rejected**: a `definePrimitive` slideshow with grid focus or a carousel: a nice exercise, but most of the work would be rebuilding a presentation tool.
+
+## D18. The theme shortcut ignores keys typed in the grid
+
+- **Decision**: the `d` shortcut of `theme-provider.tsx` skips any target inside `[role='grid']`, as it already skipped form fields (`lib/typing-target.ts`).
+- **UI SDK**: none. The theme provider is outside the spreadsheet primitive; the `grid` role the primitive declares is what identifies it.
+- **Why**: typing `d` on a cell started an edit and also switched the theme.
+- **Rejected**: stopping propagation in the cell handler (hides every key from the rest of the page).
+
+## D19. The logo is a plain decorative image
+
+- **Decision**: `assets/logo-aisselles.png` sits beside the title in the app header, above it on the title slide, and is the favicon of both pages, with an empty `alt`.
+- **UI SDK**: none. UI SDK's `Avatar` handles loading and fallback for user pictures; a bundled logo needs neither.
+- **Why**: the title next to it already names the app, so the image adds nothing for a screen reader.

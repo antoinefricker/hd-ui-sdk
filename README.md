@@ -19,3 +19,7 @@ To use the components in your app, import them as follows:
 ```tsx
 import { Button } from "@/components/ui/button"
 ```
+
+## Slides
+
+A talk (in French) about the four-layer split lives in `src/slides/`. Run `npm run dev`, then open `/slides.html`. Press `S` for the speaker notes.
