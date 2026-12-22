@@ -1,9 +1,11 @@
 import { Slide } from "@revealjs/react"
 
+import logo from "@/assets/logo-aisselles.png"
 import { Spreadsheet } from "@/features/spreadsheet/ui/spreadsheet"
 
 export const introSlides = [
   <Slide key="title">
+    <img src={logo} alt="" className="mx-auto mb-6 size-48" />
     <h1>Un tableur en quatre couches</h1>
     <p>Données, comportement, présentation, logique métier</p>
     <p className="muted">Retour d'expérience sur React 19 et UI SDK</p>

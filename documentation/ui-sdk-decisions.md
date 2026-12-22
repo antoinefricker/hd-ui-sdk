@@ -126,3 +126,9 @@ Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createIn
 - **UI SDK**: none. The theme provider is outside the spreadsheet primitive; the `grid` role the primitive declares is what identifies it.
 - **Why**: typing `d` on a cell started an edit and also switched the theme.
 - **Rejected**: stopping propagation in the cell handler (hides every key from the rest of the page).
+
+## D19. The logo is a plain decorative image
+
+- **Decision**: `assets/logo-aisselles.png` sits beside the title in the app header, above it on the title slide, and is the favicon of both pages, with an empty `alt`.
+- **UI SDK**: none. UI SDK's `Avatar` handles loading and fallback for user pictures; a bundled logo needs neither.
+- **Why**: the title next to it already names the app, so the image adds nothing for a screen reader.
