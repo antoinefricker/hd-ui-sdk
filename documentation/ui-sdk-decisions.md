@@ -112,3 +112,10 @@ Sources: `node_modules/@ui-sdk/react/docs/core.md` (`createGridFocus`, `createIn
 - **UI SDK**: `range.keydown` lets letters, digits, Enter and plain Space pass through; `range.select(null)`.
 - **Why**: a stale range left behind after a commit would make Delete clear cells the user no longer sees as selected.
 - **A11y**: the root declares `aria-multiselectable="true"`; cells get `aria-selected` from `cellAttrs`.
+
+## D18. The theme shortcut ignores keys typed in the grid
+
+- **Decision**: the `d` shortcut of `theme-provider.tsx` skips any target inside `[role='grid']`, as it already skipped form fields (`lib/typing-target.ts`).
+- **UI SDK**: none. The theme provider is outside the spreadsheet primitive; the `grid` role the primitive declares is what identifies it.
+- **Why**: typing `d` on a cell started an edit and also switched the theme.
+- **Rejected**: stopping propagation in the cell handler (hides every key from the rest of the page).
