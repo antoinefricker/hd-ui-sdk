@@ -1,0 +1,76 @@
+/* Reveal is loaded without a theme: slides use the app's shadcn tokens. */
+.reveal-viewport {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Reveal scales the slides to its container, which must fill the window. */
+#root {
+  height: 100vh;
+}
+
+.reveal {
+  font-size: 28px;
+}
+
+.reveal h1 {
+  margin-bottom: 0.5em;
+  font-size: 2em;
+  font-weight: 700;
+}
+
+.reveal h2 {
+  margin-bottom: 0.8em;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.reveal ul {
+  display: inline-block;
+  list-style: disc;
+  text-align: left;
+}
+
+.reveal li {
+  margin-block: 0.4em;
+}
+
+.reveal pre {
+  width: 100%;
+  font-size: 0.6em;
+  text-align: left;
+}
+
+.reveal pre code {
+  max-height: 540px;
+  border-radius: var(--radius);
+}
+
+.reveal table {
+  margin-inline: auto;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.reveal th,
+.reveal td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.3em 0.8em;
+}
+
+.reveal .muted {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
+
+.reveal .controls {
+  color: var(--foreground);
+}
+
+.reveal .progress {
+  color: var(--primary);
+}
+
+.dark .reveal {
+  color-scheme: dark;
+}
